@@ -46,45 +46,8 @@ MANUFACTURERS — Stores each pharmaceutical manufacturer once (manufacturer nam
 
 DOSAGE_FORMS — Stores each standardized dosage form once (such as Tablet, Capsule, Syrup, Injection).
 
-MEDICINES — Stores each medicine brand listing (brand_id, brand name, medicine type like allopathic or herbal, slug, strength), referencing MANUFACTURERS and DOSAGE_FORMS.
+1. UNF (Unnormalized Form) — Real Rows from medicine.csv
+In UNF, rows contain blank records, multi-value strings
 
-INGREDIENTS — Stores each individual active generic ingredient/compound so multi-ingredient formulas can be modeled cleanly.
-
-MEDICINE_INGREDIENTS (Junction Table) — Resolves the many-to-many relationship between MEDICINES and INGREDIENTS by linking each medicine to its constituent ingredients.
-
-PACKAGE_OPTIONS (Child Table) — Stores each individual container type, pack size, and price entry associated with a MEDICINES record instead of bundling multiple prices into one string.
-4.UNF
-brand id,brand name,type,slug,dosage form,generic,strength,manufacturer,package container,Package Size
-4077.0,A-Cold,allopathic,a-coldsyrup4-mg5-ml,Syrup,Bromhexine Hydrochloride,4 mg/5 ml,ACME Laboratories Ltd.,100 ml bottle: ৳ 40.12,(blank)
-6174.0,A-Clox,allopathic,a-cloxinjection500-mgvial,Injection,Cloxacillin Sodium,500 mg/vial,ACME Laboratories Ltd.,"500 mg vial: ৳ 28.43,(5's pack: ৳ 142.15),",(5's pack: ৳ 142.15)
-14006.0,A-Care,allopathic,a-caretablet6-mg200-mg50-mg,Tablet,Betacarotene + Vitamin C + Vitamin E,6 mg+200 mg+50 mg,Asiatic Laboratories Ltd.,"Unit Price: ৳ 2.50,(20's pack: ৳ 50.00),",(20's pack: ৳ 50.00)
-14399.0,A-Cal D,allopathic,a-cal-dtablet500-mg200-iu,Tablet,Calcium Carbonate [Elemental source] + Vitamin D3,500 mg+200 IU,ACME Laboratories Ltd.,"Unit Price: ৳ 6.50,(15's pack: ৳ 97.50),,Unit Price: ৳ 6.50,(30's pack: ৳ 195.00),","(15's pack: ৳ 97.50),(30's pack: ৳ 195.00)"
-1NF
-brand_id,package_option,pack_price,brand_name,type,slug,dosage_form,ingredient_name,strength,manufacturer
-4077,100 ml bottle,40.12,A-Cold,allopathic,a-coldsyrup4-mg5-ml,Syrup,Bromhexine Hydrochloride,4 mg/5 ml,ACME Laboratories Ltd.
-6174,500 mg vial,28.43,A-Clox,allopathic,a-cloxinjection500-mgvial,Injection,Cloxacillin Sodium,500 mg/vial,ACME Laboratories Ltd.
-6174,5's pack,142.15,A-Clox,allopathic,a-cloxinjection500-mgvial,Injection,Cloxacillin Sodium,500 mg/vial,ACME Laboratories Ltd.
-14006,Unit (Tablet),2.50,A-Care,allopathic,a-caretablet6-mg200-mg50-mg,Tablet,Betacarotene,6 mg+200 mg+50 mg,Asiatic Laboratories Ltd.
-14006,20's pack,50.00,A-Care,allopathic,a-caretablet6-mg200-mg50-mg,Tablet,Vitamin C,6 mg+200 mg+50 mg,Asiatic Laboratories Ltd.
-2NF
-brand_id,brand_name,type,slug,dosage_form,strength,manufacturer
-4077,A-Cold,allopathic,a-coldsyrup4-mg5-ml,Syrup,4 mg/5 ml,ACME Laboratories Ltd.
-6174,A-Clox,allopathic,a-cloxinjection500-mgvial,Injection,500 mg/vial,ACME Laboratories Ltd.
-14006,A-Care,allopathic,a-caretablet6-mg200-mg50-mg,Tablet,6 mg+200 mg+50 mg,Asiatic Laboratories Ltd.
-14399,A-Cal D,allopathic,a-cal-dtablet500-mg200-iu,Tablet,500 mg+200 IU,ACME Laboratories Ltd.
-3NF
-manufacturer_id,manufacturer_name
-1,ACME Laboratories Ltd.
-2,Asiatic Laboratories Ltd.
-dosage_form_id,dosage_form_name
-1,Syrup
-2,Injection
-3,Tablet
-MEDICINES (PK: brand_id, FK: dosage_form_id, manufacturer_id)
-brand_id,brand_name,type,slug,dosage_form_id,strength,manufacturer_id
-4077,A-Cold,allopathic,a-coldsyrup4-mg5-ml,1,4 mg/5 ml,1
-6174,A-Clox,allopathic,a-cloxinjection500-mgvial,2,500 mg/vial,1
-14006,A-Care,allopathic,a-caretablet6-mg200-mg50-mg,3,6 mg+200 mg+50 mg,2
-14399,A-Cal D,allopathic,a-cal-dtablet500-mg200-iu,3,500 mg+200 IU,1
 
 
