@@ -1,0 +1,4 @@
+here is a link of my dataset : https://www.kaggle.com/datasets/ahmedshahriarsakib/assorted-medicine-dataset-of-bangladesh
+FORMAT: CSV
+Size: File size (~384.5 KB / 384,523 bytes), 17,417 total rows in the file, 1,154 populated medicine records, 
+and 10 columns (brand id, brand name, type, slug, dosage form, generic, strength, manufacturer, package container, Package Size).
