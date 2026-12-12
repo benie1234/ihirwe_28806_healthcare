@@ -1,0 +1,68 @@
+1. Which business problem does each of your procedures and functions solve, and why should that logic live in the database rather than in the application?
+
+
+Procedures: prc_receive_stock records incoming batch deliveries and updates stock quantities cleanly; prc_dispense_medicine deducts dispensed stock while blocking expired or insufficient batches; prc_adjust_reorder_level updates reorder thresholds; prc_quarantine_expired_batches flags or zeroes expired/near-expiry stock and raises alerts.
+
+Functions: fn_calc_reorder_deficit calculates how many units a medicine is below its reorder threshold; fn_validate_stock_qty checks that quantities are valid and non-negative; fn_get_supplier_id looks up a supplier identifier from its name; fn_calc_batch_value computes stock value from batch quantity and unit price/cost.
+
+Why in the database: Putting this logic in the database enforces the same stock, pricing, and expiry rules across every client or script, guarantees atomic updates with row locks and savepoints, and reduces client-server round trips during multi-row updates.
+
+
+2. How will your code keep working if the data type or size of a column changes later?
+
+
+Use %TYPE and %ROWTYPE anchored to table columns (such as medicine_batches.quantity%TYPE or medicines.reorder_level%TYPE) for parameters, variables, and collection elements instead of hardcoding fixed sizes or types.
+
+Specify explicit column names in SELECT, INSERT, and UPDATE statements rather than relying on positional SELECT * into records.
+
+
+3. Which values in your code might change in the future, and how will you avoid writing them directly into the code?
+
+
+Policy thresholds and time windows—such as expiry warning days (e.g., 30 or 90 days), reorder levels, and batch processing sizes—may change over time.
+
+Pass these values as parameters to subprograms or store them in a configuration table / package constants instead of hardcoding literals inside SQL statements or loops.
+
+
+4. Which Oracle errors can each subprogram raise, and how will you turn them into messages a user can understand?
+
+
+Subprograms can encounter NO_DATA_FOUND or TOO_MANY_ROWS on lookups and single-row fetches, VALUE_ERROR or ZERO_DIVIDE on invalid conversions or math, and custom application errors (-20001 to -20099) when business rules like non-positive quantities or insufficient/expired stock are violated.
+
+Catch these exceptions in each subprogram's EXCEPTION block, roll back partial work to a SAVEPOINT when needed, and return or raise clear messages naming the affected record or rule (for example, "Batch ID does not exist" or "Dispense quantity exceeds available stock").
+
+
+5. Where should each COMMIT happen: inside the procedure or in the program that calls it? Why?
+
+
+COMMIT belongs in the calling program or top-level transaction block, not inside reusable subprograms.
+
+Subprograms may be combined into larger multi-step workflows, so letting the caller control COMMIT and ROLLBACK—while subprograms use SAVEPOINT and ROLLBACK TO on error—ensures either the entire business transaction succeeds or nothing is permanently committed.
+
+
+6. What does each window-function result tell you about your business, and what decision could someone make from it?
+
+
+Supplier stock value ranking (RANK() / DENSE_RANK()): Shows which suppliers hold the highest inventory value so procurement can prioritize supplier audits, terms, and stock reviews.
+
+Previous/next batch price comparison (LAG() / LEAD()): Highlights price jumps or drops across batches so staff can spot supplier price changes or data-entry mistakes.
+
+Running stock total by expiry date (SUM() OVER (ORDER BY expiry_date ...)): Shows cumulative units expiring up to each date so staff can prioritize FEFO dispensing, transfers, or write-offs before expiration.
+
+Reorder urgency ranking (RANK() / DENSE_RANK()): Ranks low-stock medicines by shortage severity so buyers can reorder critical medicines first when budget is tight.
+
+
+7.How will you prove that every object you created compiled without errors?
+
+
+Query user_objects to verify every package, package body, procedure, and function has status = 'VALID', and query user_errors to confirm zero compilation errors remain.
+
+Capture those query results alongside the database/PDB name check in screenshots/.
+
+
+8. What naming convention will you use for procedures, functions, packages, cursors, exceptions, parameters and variables, and why does a convention matter?
+
+
+Use lowercase snake_case with prefixes: prc_ for procedures, fn_ for functions, pkg_ for packages, c_ for cursors, e_ for exceptions, p_ for parameters, v_ for local variables, and t_ for collection/record types.
+
+Consistent prefixes avoid name collisions with columns, show parameter/variable roles at a glance, and make code easier to read, test, and maintain.
