@@ -2,7 +2,7 @@
  * Student ID:   28806
  * Group:        C
  * Project Name: Smart Pharmacy Medicine Stock Management System (C_28806_Ihirwe_healthcare_DB)
- * Object:       01_phase6_tables_and_function (HOLIDAYS, AUDIT_LOG, fn_is_restricted_day)
+ * Object:       01_tables_and_function 
 
 SET search_path TO healthcare, public;
 
